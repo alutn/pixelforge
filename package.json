@@ -1,0 +1,10 @@
+{
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  },
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "start": "node tests/serve.cjs"
+  }
+}
