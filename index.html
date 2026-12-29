@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PixelForge — Evrensel Görsel Dönüştürücü</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --surface: #121722;
+    --surface-2: #182030;
+    --surface-hover: #1e283c;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(99, 102, 241, 0.45);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #6366f1;
+    --accent-2: #22d3ee;
+    --accent-glow: rgba(99, 102, 241, 0.25);
+    --success: #10b981;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --radius: 14px;
+    --radius-sm: 9px;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: radial-gradient(circle at 15% -10%, rgba(99, 102, 241, 0.16), transparent 45%),
+                radial-gradient(circle at 85% 0%, rgba(34, 211, 238, 0.12), transparent 40%),
+                var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 26px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 20px;
+    color: #fff;
+    box-shadow: 0 6px 20px var(--accent-glow);
+  }
+
+  .brand h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .brand p {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: #cbd5e1;
+  }
+
+  .badge.accent {
+    border-color: rgba(34, 211, 238, 0.35);
+    color: var(--accent-2);
+  }
+
+  .dropzone {
+    position: relative;
+    background: linear-gradient(180deg, rgba(24, 32, 48, 0.75), rgba(18, 23, 34, 0.9));
+    border: 2px dashed rgba(148, 163, 184, 0.25);
+    border-radius: var(--radius);
+    padding: 40px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: var(--shadow);
+  }
+
+  .dropzone:hover,
+  .dropzone.dragover {
+    border-color: var(--accent);
+    background: linear-gradient(180deg, rgba(99, 102, 241, 0.12), rgba(18, 23, 34, 0.95));
+    transform: translateY(-1px);
+  }
+
+  .dropzone-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 14px;
+    border-radius: 16px;
+    background: rgba(99, 102, 241, 0.14);
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    display: grid;
+    place-items: center;
+    color: #a5b4fc;
+    font-size: 26px;
+  }
+
+  .dropzone h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .dropzone .sub {
+    font-size: 0.88rem;
+    color: var(--muted);
+    max-width: 660px;
+    margin: 0 auto 16px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    font-weight: 600;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    color: var(--text);
+    background: var(--surface-2);
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--surface-hover);
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #5b5ee8, #4f46e5);
+    color: #fff;
+    box-shadow: 0 4px 16px var(--accent-glow);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+    background: linear-gradient(135deg, var(--accent), #4f46e5);
+  }
+
+  .btn-success {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: rgba(16, 185, 129, 0.4);
+    color: #6ee7b7;
+  }
+
+  .btn-success:hover:not(:disabled) {
+    background: rgba(16, 185, 129, 0.25);
+  }
+
+  .btn-danger {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
+  }
+
+  .btn-sm {
+    padding: 6px 11px;
+    font-size: 0.8rem;
+  }
+
+  .controls-panel {
+    margin-top: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 16px;
+    align-items: end;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #cbd5e1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .field label span.val {
+    color: var(--accent-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  select,
+  input[type="number"],
+  input[type="color"],
+  input[type="text"] {
+    width: 100%;
+    height: 38px;
+    padding: 0 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.88rem;
+    outline: none;
+  }
+
+  input[type="color"] {
+    padding: 2px 4px;
+    cursor: pointer;
+  }
+
+  select:focus,
+  input:focus {
+    border-color: var(--accent);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+    height: 24px;
+  }
+
+  .extra-options {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px;
+    align-items: end;
+  }
+
+  .dim-pair {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    cursor: pointer;
+  }
+
+  .check-row input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .action-bar {
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .action-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .supported-info {
+    margin-top: 14px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+
+  .batch-status {
+    margin-top: 14px;
+    display: grid;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .batch-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+
+  .batch-track i {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    transition: width 0.2s ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .batch-track i, .dropzone { transition: none; }
+  }
+
+  .queue-header {
+    margin-top: 26px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .queue-header h3 {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .stats {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .file-list {
+    display: grid;
+    gap: 12px;
+  }
+
+  .file-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 76px 1fr auto;
+    gap: 16px;
+    align-items: center;
+    transition: border-color 0.15s ease;
+  }
+
+  .file-card:hover {
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+
+  .thumb-box {
+    width: 76px;
+    height: 76px;
+    border-radius: 10px;
+    background: repeating-conic-gradient(#1e2638 0% 25%, #131824 0% 50%) 50% / 14px 14px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+  }
+
+  .thumb-box img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .file-meta {
+    min-width: 0;
+  }
+
+  .file-name {
+    font-weight: 600;
+    font-size: 0.94rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .file-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 3px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+  }
+
+  .status-pill {
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .st-ready {
+    background: rgba(148, 163, 184, 0.14);
+    color: #cbd5e1;
+  }
+
+  .st-working {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fcd34d;
+  }
+
+  .st-done {
+    background: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
+  }
+
+  .st-error {
+    background: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+  }
+
+  .savings {
+    font-weight: 600;
+    color: var(--accent-2);
+  }
+
+  .file-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  /* Modal Preview */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 7, 13, 0.8);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    max-width: 900px;
+    width: 100%;
+    max-height: 90vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+  }
+
+  .modal-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .modal-body {
+    padding: 18px;
+    overflow: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .compare-box {
+    background: repeating-conic-gradient(#1e2638 0% 25%, #131824 0% 50%) 50% / 16px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+
+  .compare-box .label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #e2e8f0;
+    background: rgba(11, 14, 20, 0.75);
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .compare-box img {
+    max-width: 100%;
+    max-height: 360px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 640px) {
+    .file-card {
+      grid-template-columns: 60px 1fr;
+    }
+    .file-actions {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+    }
+    .thumb-box {
+      width: 60px;
+      height: 60px;
+    }
+  }
+    :focus-visible { outline: 2px solid #22d3ee !important; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <div class="logo">PF</div>
+      <div>
+        <h1>PixelForge Görsel Dönüştürücü</h1>
+        <p>Tamamen tarayıcıda çalışan çoklu görsel format dönüştürücü • Verileriniz cihazınızdan çıkmaz</p>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge accent">100% Yerel İşleme</span>
+      <span class="badge">Toplu Dönüştürme &amp; ZIP</span>
+      <span class="badge">Boyut &amp; Kalite Kontrolü</span>
+    </div>
+  </header>
+
+  <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Görsel dosyalarını bırakın veya seçin">
+    <input id="fileInput" type="file" multiple accept="image/*,.heic,.heif,.avif,.webp,.png,.jpg,.jpeg,.jfif,.gif,.bmp,.tiff,.tif,.ico,.svg,.raw,.cr2,.nef,.arw,.dng" hidden>
+    <div class="dropzone-icon">🖼️</div>
+    <h2>Görselleri buraya sürükleyin veya dosya seçin</h2>
+    <p class="sub">PNG, JPG/JPEG, WebP, AVIF, GIF, BMP, TIFF, ICO, SVG, HEIC/HEIF ve desteklenen RAW/kamera formatlarını tek tek veya toplu olarak dönüştürün.</p>
+    <button type="button" id="pickBtn" class="btn btn-primary">Dosya Seç</button>
+  </div>
+
+  <section class="controls-panel" aria-label="Dönüştürme ayarları">
+    <div class="controls-grid">
+      <div class="field">
+        <label for="targetFormat">Hedef Format</label>
+        <select id="targetFormat">
+          <option value="image/png" data-ext="png">PNG (.png — Kayıpsız / Şeffaf)</option>
+          <option value="image/jpeg" data-ext="jpg" selected>JPEG (.jpg — Fotoğraf / Küçük Boyut)</option>
+          <option value="image/webp" data-ext="webp">WebP (.webp — Modern Web / Kayıpsız &amp; Kayıplı)</option>
+          <option value="image/avif" data-ext="avif">AVIF (.avif — Yeni Nesil Yüksek Sıkıştırma)</option>
+          <option value="image/bmp" data-ext="bmp">BMP (.bmp — Ham Bitmap)</option>
+          <option value="image/x-icon" data-ext="ico">ICO (.ico — Favicon / İkon)</option>
+          <option value="image/svg+xml" data-ext="svg">SVG (.svg — Vektör Sarıcı)</option>
+        </select>
+      </div>
+
+      <div class="field" id="qualityField">
+        <label for="qualityRange">
+          <span>Kalite</span>
+          <span class="val" id="qualityVal">90%</span>
+        </label>
+        <input id="qualityRange" type="range" min="5" max="100" step="1" value="90">
+      </div>
+
+      <div class="field">
+        <label for="scaleRange">
+          <span>Ölçek</span>
+          <span class="val" id="scaleVal">100%</span>
+        </label>
+        <input id="scaleRange" type="range" min="10" max="200" step="5" value="100">
+      </div>
+
+      <div class="field">
+        <label for="bgColor">Şeffaf Alanın Rengi</label>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <input id="bgColor" type="color" value="#ffffff" style="width:52px; flex-shrink:0;">
+          <label class="check-row" style="height:38px; margin:0;">
+            <input id="useBgColor" type="checkbox" checked>
+            <span>Doldur</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="extra-options">
+      <div class="field">
+        <label>Özel Genişlik × Yükseklik (px)</label>
+        <div class="dim-pair">
+          <input id="customWidth" type="number" min="1" max="16384" placeholder="Genişlik">
+          <span style="color:var(--muted);">×</span>
+          <input id="customHeight" type="number" min="1" max="16384" placeholder="Yükseklik">
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="check-row" style="margin-top:16px;">
+          <input id="keepAspect" type="checkbox" checked>
+          <span>En-boy oranını koru</span>
+        </label>
+      </div>
+
+      <div class="field">
+        <label for="icoSize">ICO Boyutu (yalnızca .ico için)</label>
+        <select id="icoSize">
+          <option value="32">32 × 32 px</option>
+          <option value="16">16 × 16 px</option>
+          <option value="48">48 × 48 px</option>
+          <option value="64">64 × 64 px</option>
+          <option value="128">128 × 128 px</option>
+          <option value="256" selected>256 × 256 px</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="prefixInput">Dosya Adı Ön Eki (İsteğe Bağlı)</label>
+        <input id="prefixInput" type="text" placeholder="örn: donusturulmus_">
+      </div>
+    </div>
+
+    <div class="action-bar">
+      <div class="action-group">
+        <button type="button" id="convertAllBtn" class="btn btn-primary" title="Ctrl + Enter" disabled>Tümünü Dönüştür</button>
+        <button type="button" id="cancelBtn" class="btn" title="Esc" disabled>Durdur</button>
+        <button type="button" id="downloadZipBtn" class="btn btn-success" title="Ctrl + S" disabled>Tümünü ZIP İndir</button>
+      </div>
+      <div class="action-group">
+        <button type="button" id="clearAllBtn" class="btn btn-danger" disabled>Listeyi Temizle</button>
+      </div>
+    </div>
+
+    <div class="batch-status">
+      <div class="batch-track" id="batchTrack" role="progressbar" aria-label="Toplu işlem" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="batchFill"></i></div>
+      <span id="batchText" role="status">Hazır</span>
+      <span id="estimateText">Boyut tahmini için görsel ekleyin.</span>
+    </div>
+
+    <div class="supported-info">
+      <span><strong>Girdi Desteği:</strong> PNG, JPG/JPEG, WebP, AVIF, GIF, BMP, ICO, SVG, TIFF/TIF, HEIC/HEIF &amp; tarayıcı/kamera uyumlu görseller.</span>
+      <span><strong>Not:</strong> AVIF ve HEIC desteği tarayıcı motoruna göre değişebilir; desteklenmeyen durumlarda bilgilendirme gösterilir.</span>
+      <span><strong>Kısayollar:</strong> Ctrl+O dosya seç • Ctrl+V yapıştır • Ctrl+Enter dönüştür • Ctrl+S ZIP indir • Esc durdur / kapat</span>
+    </div>
+  </section>
+
+  <div class="queue-header">
+    <h3>Dönüştürme Kuyruğu</h3>
+    <div class="stats" id="queueStats">Henüz dosya eklenmedi</div>
+  </div>
+
+  <div id="fileList" class="file-list"></div>
+</div>
+
+<!-- Önizleme Modalı -->
+<div id="previewModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <strong id="modalTitle">Görsel Karşılaştırma</strong>
+      <button type="button" id="closeModalBtn" class="btn btn-sm">Kapat ✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="compare-box">
+        <div class="label" id="origLabel">Orijinal</div>
+        <img id="origPreviewImg" alt="Orijinal görsel">
+      </div>
+      <div class="compare-box">
+        <div class="label" id="convLabel">Dönüştürülmüş</div>
+        <img id="convPreviewImg" alt="Dönüştürülmüş görsel">
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const dropzone = document.getElementById("dropzone");
+  const fileInput = document.getElementById("fileInput");
+  const pickBtn = document.getElementById("pickBtn");
+  const targetFormat = document.getElementById("targetFormat");
+  const qualityRange = document.getElementById("qualityRange");
+  const qualityVal = document.getElementById("qualityVal");
+  const qualityField = document.getElementById("qualityField");
+  const scaleRange = document.getElementById("scaleRange");
+  const scaleVal = document.getElementById("scaleVal");
+  const bgColor = document.getElementById("bgColor");
+  const useBgColor = document.getElementById("useBgColor");
+  const customWidth = document.getElementById("customWidth");
+  const customHeight = document.getElementById("customHeight");
+  const keepAspect = document.getElementById("keepAspect");
+  const icoSize = document.getElementById("icoSize");
+  const prefixInput = document.getElementById("prefixInput");
+
+  const convertAllBtn = document.getElementById("convertAllBtn");
+  const downloadZipBtn = document.getElementById("downloadZipBtn");
+  const clearAllBtn = document.getElementById("clearAllBtn");
+  const fileList = document.getElementById("fileList");
+  const queueStats = document.getElementById("queueStats");
+
+  const previewModal = document.getElementById("previewModal");
+  const closeModalBtn = document.getElementById("closeModalBtn");
+  const origPreviewImg = document.getElementById("origPreviewImg");
+  const convPreviewImg = document.getElementById("convPreviewImg");
+  const origLabel = document.getElementById("origLabel");
+  const convLabel = document.getElementById("convLabel");
+  const modalTitle = document.getElementById("modalTitle");
+
+  /** @type {Array<{id:string, file:File, origUrl:string, width:number, height:number, status:'ready'|'working'|'done'|'error', error?:string, outBlob?:Blob, outUrl?:string, outExt?:string, outWidth?:number, outHeight?:number}>} */
+  let items = [];
+  let uid = 0;
+  let batchRunning = false;
+  let cancelRequested = false;
+
+  const MAX_FILE_BYTES = 200 * 1024 * 1024;
+  const MAX_SIDE = 16384;
+  const MAX_PIXELS = 100e6;
+
+  const cancelBtn = document.getElementById("cancelBtn");
+  const batchTrack = document.getElementById("batchTrack");
+  const batchFill = document.getElementById("batchFill");
+  const batchText = document.getElementById("batchText");
+  const estimateText = document.getElementById("estimateText");
+
+  function setBatch(done, total, text) {
+    const pct = total ? Math.round((done / total) * 100) : 0;
+    batchFill.style.width = `${pct}%`;
+    batchTrack.setAttribute("aria-valuenow", String(pct));
+    batchText.textContent = text;
+  }
+
+  // Tuval belleği, öğe çöpe düşene kadar beklemeden geri verilsin.
+  function releaseCanvas(canvas) {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+
+  function formatBytes(bytes) {
+    if (!Number.isFinite(bytes) || bytes === 0) return "0 B";
+    const units = ["B", "KB", "MB", "GB"];
+    const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+    const val = bytes / Math.pow(1024, i);
+    return `${val >= 100 || i === 0 ? val.toFixed(0) : val.toFixed(2)} ${units[i]}`;
+  }
+
+  function baseNameWithoutExt(filename) {
+    const idx = filename.lastIndexOf(".");
+    return idx > 0 ? filename.slice(0, idx) : filename;
+  }
+
+  function updateQualityVisibility() {
+    const mime = targetFormat.value;
+    const supportsQuality = mime === "image/jpeg" || mime === "image/webp" || mime === "image/avif";
+    qualityField.style.opacity = supportsQuality ? "1" : "0.45";
+    qualityRange.disabled = !supportsQuality;
+  }
+
+  // toBlob desteklemediği türde sessizce PNG üretir; bu yüzden türü gerçek çıktıdan anlarız.
+  for (const opt of Array.from(targetFormat.options)) {
+    if (opt.value !== "image/avif" && opt.value !== "image/webp") continue;
+    const probe = document.createElement("canvas");
+    probe.width = probe.height = 1;
+    probe.toBlob((b) => {
+      if (b?.type === opt.value) return;
+      opt.disabled = true;
+      opt.textContent += " — bu tarayıcı üretemiyor";
+    }, opt.value);
+  }
+
+  qualityRange.addEventListener("input", () => {
+    qualityVal.textContent = `${qualityRange.value}%`;
+    scheduleEstimate();
+  });
+
+  scaleRange.addEventListener("input", () => {
+    scaleVal.textContent = `${scaleRange.value}%`;
+    scheduleEstimate();
+  });
+
+  targetFormat.addEventListener("change", () => {
+    updateQualityVisibility();
+    // PNG/WebP/AVIF/ICO/SVG şeffaflığı korur; dolgu yalnızca kullanıcı isterse uygulanır.
+    useBgColor.checked = targetFormat.value === "image/jpeg" || targetFormat.value === "image/bmp";
+    scheduleEstimate();
+  });
+  for (const input of [bgColor, useBgColor, customWidth, customHeight, keepAspect, icoSize]) {
+    input.addEventListener("change", () => scheduleEstimate());
+  }
+  updateQualityVisibility();
+
+  function updateStatsAndButtons() {
+    const total = items.length;
+    const done = items.filter(x => x.status === "done").length;
+    const working = batchRunning || items.some(x => x.status === "working");
+    cancelBtn.disabled = !batchRunning;
+
+    convertAllBtn.disabled = total === 0 || working;
+    clearAllBtn.disabled = total === 0 || working;
+    downloadZipBtn.disabled = done === 0 || working;
+
+    if (total === 0) {
+      queueStats.textContent = "Henüz dosya eklenmedi";
+    } else {
+      const origTotal = items.reduce((acc, x) => acc + x.file.size, 0);
+      const outTotal = items.filter(x => x.outBlob).reduce((acc, x) => acc + x.outBlob.size, 0);
+      let txt = `${total} dosya • ${done} tamamlandı • Toplam giriş: ${formatBytes(origTotal)}`;
+      if (done > 0) {
+        txt += ` • Çıktı: ${formatBytes(outTotal)}`;
+      }
+      queueStats.textContent = txt;
+    }
+  }
+
+  function probeImageDimensions(url) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve({ w: img.naturalWidth || 1, h: img.naturalHeight || 1 });
+      img.onerror = () => resolve({ w: 0, h: 0 });
+      img.src = url;
+    });
+  }
+
+  async function addFiles(fileListInput) {
+    const incoming = Array.from(fileListInput || []);
+    if (!incoming.length) return;
+
+    let read = 0;
+    for (const file of incoming) {
+      let origUrl = "";
+      let dims = { w: 0, h: 0 };
+      let problem = "";
+      if (!file.size) problem = "Dosya boş (0 bayt)";
+      else if (file.size > MAX_FILE_BYTES) problem = `Dosya çok büyük (${formatBytes(file.size)}, en fazla 200 MB)`;
+      else {
+        origUrl = URL.createObjectURL(file);
+        dims = await probeImageDimensions(origUrl);
+        if (!dims.w) {
+          problem = "Bozuk ya da bu tarayıcının açamadığı bir dosya";
+          URL.revokeObjectURL(origUrl);
+          origUrl = "";
+        }
+      }
+      if (!batchRunning) setBatch(++read, incoming.length, `Okunuyor: ${read}/${incoming.length}`);
+      const id = `item_${++uid}`;
+      const item = {
+        id,
+        file,
+        origUrl,
+        width: dims.w,
+        height: dims.h,
+        status: dims.w > 0 ? "ready" : "error",
+        error: problem || undefined
+      };
+      items.push(item);
+    }
+    if (!batchRunning) {
+      const failed = items.filter(x => !x.width).length;
+      setBatch(0, 1, failed ? `${items.length - failed} görsel hazır, ${failed} dosya açılamadı` : `${items.length} görsel hazır`);
+    }
+    scheduleEstimate();
+    renderList();
+    updateStatsAndButtons();
+  }
+
+  pickBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    fileInput.click();
+  });
+
+  dropzone.addEventListener("click", () => fileInput.click());
+  dropzone.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      fileInput.click();
+    }
+  });
+
+  dropzone.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    dropzone.classList.add("dragover");
+  });
+
+  dropzone.addEventListener("dragleave", () => {
+    dropzone.classList.remove("dragover");
+  });
+
+  // Kutunun dışına bırakılan dosya sayfadan çıkarmasın, o da kuyruğa girsin.
+  window.addEventListener("dragover", (e) => e.preventDefault());
+  window.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("dragover");
+    if (e.dataTransfer?.files?.length) {
+      addFiles(e.dataTransfer.files);
+    }
+  });
+
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files?.length) {
+      addFiles(fileInput.files);
+      fileInput.value = "";
+    }
+  });
+
+  // Yapıştırma (Ctrl+V) desteği
+  window.addEventListener("paste", (e) => {
+    const files = [];
+    for (const dtItem of (e.clipboardData?.items || [])) {
+      if (dtItem.kind === "file") {
+        const f = dtItem.getAsFile();
+        if (f) files.push(f);
+      }
+    }
+    if (files.length) addFiles(files);
+  });
+
+  function computeTargetSize(origW, origH, mime) {
+    if (mime === "image/x-icon") {
+      const s = parseInt(icoSize.value, 10) || 256;
+      return { width: s, height: s };
+    }
+
+    const cw = parseInt(customWidth.value, 10);
+    const ch = parseInt(customHeight.value, 10);
+    const scaleFactor = (parseInt(scaleRange.value, 10) || 100) / 100;
+
+    let w = Math.max(1, Math.round(origW * scaleFactor));
+    let h = Math.max(1, Math.round(origH * scaleFactor));
+
+    if (cw > 0 && ch > 0) {
+      if (keepAspect.checked) {
+        const ratio = Math.min(cw / origW, ch / origH);
+        w = Math.max(1, Math.round(origW * ratio));
+        h = Math.max(1, Math.round(origH * ratio));
+      } else {
+        w = cw;
+        h = ch;
+      }
+    } else if (cw > 0) {
+      w = cw;
+      h = keepAspect.checked ? Math.max(1, Math.round((origH / origW) * cw)) : h;
+    } else if (ch > 0) {
+      h = ch;
+      w = keepAspect.checked ? Math.max(1, Math.round((origW / origH) * ch)) : w;
+    }
+
+    return { width: w, height: h };
+  }
+
+  function canvasToBlob(canvas, mime, quality) {
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => resolve(blob), mime, quality);
+    });
+  }
+
+  // BMP 24-bit oluşturucu
+  function encodeBMP(imageData) {
+    const { width, height, data } = imageData;
+    const rowBytes = width * 3;
+    const paddedRowBytes = Math.ceil(rowBytes / 4) * 4;
+    const pixelDataSize = paddedRowBytes * height;
+    const fileSize = 54 + pixelDataSize;
+
+    const buf = new ArrayBuffer(fileSize);
+    const view = new DataView(buf);
+
+    // BITMAPFILEHEADER
+    view.setUint8(0, 0x42); // 'B'
+    view.setUint8(1, 0x4D); // 'M'
+    view.setUint32(2, fileSize, true);
+    view.setUint32(10, 54, true); // pixel array offset
+
+    // BITMAPINFOHEADER
+    view.setUint32(14, 40, true);
+    view.setInt32(18, width, true);
+    view.setInt32(22, -height, true); // top-down
+    view.setUint16(26, 1, true);
+    view.setUint16(28, 24, true); // 24-bit RGB
+    view.setUint32(34, pixelDataSize, true);
+
+    let offset = 54;
+    for (let y = 0; y < height; y++) {
+      let rowStart = offset;
+      for (let x = 0; x < width; x++) {
+        const idx = (y * width + x) * 4;
+        view.setUint8(offset++, data[idx + 2]); // B
+        view.setUint8(offset++, data[idx + 1]); // G
+        view.setUint8(offset++, data[idx]);     // R
+      }
+      while (offset - rowStart < paddedRowBytes) {
+        view.setUint8(offset++, 0);
+      }
+    }
+
+    return new Blob([buf], { type: "image/bmp" });
+  }
+
+  // ICO oluşturucu (PNG gömülü standart ICO)
+  async function encodeICO(canvas) {
+    const pngBlob = await canvasToBlob(canvas, "image/png", 1);
+    if (!pngBlob) throw new Error("ICO PNG verisi üretilemedi");
+    const pngBuf = await pngBlob.arrayBuffer();
+    const pngBytes = new Uint8Array(pngBuf);
+
+    const w = canvas.width >= 256 ? 0 : canvas.width;
+    const h = canvas.height >= 256 ? 0 : canvas.height;
+
+    const headerSize = 6 + 16;
+    const out = new Uint8Array(headerSize + pngBytes.length);
+    const view = new DataView(out.buffer);
+
+    // ICONDIR
+    view.setUint16(0, 0, true); // reserved
+    view.setUint16(2, 1, true); // type = 1 (icon)
+    view.setUint16(4, 1, true); // count = 1
+
+    // ICONDIRENTRY
+    out[6] = w;
+    out[7] = h;
+    out[8] = 0;
+    out[9] = 0;
+    view.setUint16(10, 1, true);  // color planes
+    view.setUint16(12, 32, true); // bits per pixel
+    view.setUint32(14, pngBytes.length, true);
+    view.setUint32(18, headerSize, true);
+
+    out.set(pngBytes, headerSize);
+    return new Blob([out], { type: "image/x-icon" });
+  }
+
+  // SVG sarıcı (gömülü PNG veri URL'si ile)
+  async function encodeSVG(canvas) {
+    const pngBlob = await canvasToBlob(canvas, "image/png", 1);
+    if (!pngBlob) throw new Error("SVG verisi üretilemedi");
+    const dataUrl = await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => resolve("");
+      reader.readAsDataURL(pngBlob);
+    });
+    const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${canvas.width}" height="${canvas.height}" viewBox="0 0 ${canvas.width} ${canvas.height}">
+  <image width="${canvas.width}" height="${canvas.height}" href="${dataUrl}" />
+</svg>`;
+    return new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+  }
+
+  async function encodeItem(item) {
+    let canvas = null;
+    const img = new Image();
+    try {
+      const mime = targetFormat.value;
+      const opt = targetFormat.selectedOptions[0];
+      const ext = opt.dataset.ext || "png";
+      const quality = (parseInt(qualityRange.value, 10) || 90) / 100;
+      const { width, height } = computeTargetSize(item.width, item.height, mime);
+      if (width > MAX_SIDE || height > MAX_SIDE || width * height > MAX_PIXELS) {
+        throw new Error(`Çıktı çok büyük (${width}×${height}). Ölçeği küçültün.`);
+      }
+
+      img.src = item.origUrl;
+      await new Promise((res, rej) => {
+        img.onload = res;
+        img.onerror = () => rej(new Error("Görsel yüklenemedi"));
+      });
+
+      canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+
+      if (!ctx) throw new Error("Bellek yetmedi; ölçeği küçültüp yeniden deneyin.");
+      const needsOpaqueBg = mime === "image/jpeg" || mime === "image/bmp" || useBgColor.checked;
+      if (needsOpaqueBg) {
+        ctx.fillStyle = bgColor.value || "#ffffff";
+        ctx.fillRect(0, 0, width, height);
+      } else {
+        ctx.clearRect(0, 0, width, height);
+      }
+
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(img, 0, 0, width, height);
+
+      let blob = null;
+      if (mime === "image/bmp") {
+        blob = encodeBMP(ctx.getImageData(0, 0, width, height));
+      } else if (mime === "image/x-icon") {
+        blob = await encodeICO(canvas);
+      } else if (mime === "image/svg+xml") {
+        blob = await encodeSVG(canvas);
+      } else {
+        blob = await canvasToBlob(canvas, mime, quality);
+        if (!blob) throw new Error("Bellek yetmedi; ölçeği küçültüp yeniden deneyin.");
+        if (blob.type !== mime) throw new Error(`Bu tarayıcı ${ext.toUpperCase()} üretemiyor; başka format seçin.`);
+      }
+      return { blob, ext, width, height };
+    } finally {
+      if (canvas) releaseCanvas(canvas);
+      img.removeAttribute("src");
+    }
+  }
+
+  async function convertItem(item) {
+    if (!item.width || !item.height) return;
+
+    item.status = "working";
+    item.error = undefined;
+    refreshCard(item);
+    updateStatsAndButtons();
+
+    try {
+      const { blob, ext, width, height } = await encodeItem(item);
+
+      if (item.outUrl) URL.revokeObjectURL(item.outUrl);
+      item.outBlob = blob;
+      item.outUrl = URL.createObjectURL(blob);
+      item.outExt = ext;
+      item.outWidth = width;
+      item.outHeight = height;
+      item.status = "done";
+    } catch (err) {
+      item.status = "error";
+      item.error = err?.message || "Dönüştürme başarısız";
+    }
+    refreshCard(item);
+    updateStatsAndButtons();
+  }
+
+  let estimateTimer = null;
+  let estimateRun = 0;
+  function scheduleEstimate() {
+    clearTimeout(estimateTimer);
+    const run = ++estimateRun;
+    estimateTimer = setTimeout(async () => {
+      const item = items.find(x => x.width > 0);
+      if (!item) {
+        estimateText.textContent = "Boyut tahmini için görsel ekleyin.";
+        return;
+      }
+      if (batchRunning) return;
+      let text;
+      try {
+        const { blob, width, height } = await encodeItem(item);
+        const pct = Math.round((blob.size / item.file.size - 1) * 100);
+        text = `Bu ayarlarla “${item.file.name}”: ${formatBytes(item.file.size)} → ${formatBytes(blob.size)} (${width}×${height}, ${pct > 0 ? "+" : ""}${pct}%)`;
+      } catch (err) {
+        text = `Boyut tahmini yapılamadı: ${err.message}`;
+      }
+      if (run === estimateRun) estimateText.textContent = text;
+    }, 400);
+  }
+
+  convertAllBtn.addEventListener("click", async () => {
+    if (batchRunning) return;
+    const queue = items.filter(x => x.width > 0);
+    if (!queue.length) {
+      setBatch(0, 1, "Dönüştürülebilecek görsel yok.");
+      return;
+    }
+    batchRunning = true;
+    cancelRequested = false;
+    updateStatsAndButtons();
+
+    let done = 0;
+    let failed = 0;
+    for (const item of queue) {
+      if (cancelRequested) break;
+      if (!items.includes(item)) continue;
+      setBatch(done, queue.length, `Dönüştürülüyor: ${done + 1}/${queue.length} — ${item.file.name}`);
+      await convertItem(item);
+      done++;
+      if (item.status === "error") failed++;
+    }
+
+    batchRunning = false;
+    setBatch(done, queue.length, `${cancelRequested ? "Durduruldu" : "Bitti"}: ${done - failed}/${queue.length} dönüştürüldü${failed ? `, ${failed} hata` : ""}`);
+    updateStatsAndButtons();
+  });
+
+  cancelBtn.addEventListener("click", () => {
+    cancelRequested = true;
+    cancelBtn.disabled = true;
+  });
+
+  function getOutputFilename(item) {
+    const prefix = (prefixInput.value || "").trim();
+    const base = baseNameWithoutExt(item.file.name);
+    const ext = item.outExt || targetFormat.selectedOptions[0].dataset.ext || "png";
+    return `${prefix}${base}`.replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_") + `.${ext}`;
+  }
+
+  function triggerDownload(url, filename) {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  // CRC32 ve sıfır bağımlılıklı ZIP oluşturucu
+  const crcTable = (() => {
+    const tbl = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) {
+        c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      }
+      tbl[n] = c >>> 0;
+    }
+    return tbl;
+  })();
+
+  function crc32(bytes) {
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) {
+      crc = crcTable[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  async function buildZipBlob(entries) {
+    // entries: Array<{name: string, blob: Blob}>
+    const encoder = new TextEncoder();
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    for (const entry of entries) {
+      const nameBytes = encoder.encode(entry.name);
+      let dataBytes = new Uint8Array(await entry.blob.arrayBuffer());
+      const checksum = crc32(dataBytes);
+      const size = dataBytes.length;
+
+      // Local file header (30 bytes + name)
+      const localHdr = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(localHdr.buffer);
+      lv.setUint32(0, 0x04034B50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true); // UTF-8
+      lv.setUint16(8, 0, true);      // store (0)
+      lv.setUint16(10, 0, true);
+      lv.setUint16(12, 0, true);
+      lv.setUint32(14, checksum, true);
+      lv.setUint32(18, size, true);
+      lv.setUint32(22, size, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      localHdr.set(nameBytes, 30);
+
+      localParts.push(localHdr, entry.blob);
+      dataBytes = null;
+
+      // Central directory header (46 bytes + name)
+      const cenHdr = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(cenHdr.buffer);
+      cv.setUint32(0, 0x02014B50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0, true);
+      cv.setUint32(16, checksum, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      cenHdr.set(nameBytes, 46);
+
+      centralParts.push(cenHdr);
+      offset += localHdr.length + size;
+    }
+
+    const centralSize = centralParts.reduce((s, a) => s + a.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054B50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob([...localParts, ...centralParts, eocd], { type: "application/zip" });
+  }
+
+  downloadZipBtn.addEventListener("click", async () => {
+    const doneItems = items.filter(x => x.status === "done" && x.outBlob);
+    if (!doneItems.length) return;
+
+    const usedNames = new Set();
+    const entries = doneItems.map(item => {
+      const full = getOutputFilename(item);
+      const dot = full.lastIndexOf(".");
+      let name = full;
+      for (let n = 1; usedNames.has(name.toLowerCase()); n++) name = `${full.slice(0, dot)}_${n}${full.slice(dot)}`;
+      usedNames.add(name.toLowerCase());
+      return { name, blob: item.outBlob };
+    });
+
+    // ZIP başlığındaki boyut alanları 32 bit.
+    if (entries.reduce((sum, x) => sum + x.blob.size, 0) > 3.5 * 1024 ** 3 || entries.length > 65000) {
+      setBatch(0, 1, "ZIP için çok büyük; dosyaları tek tek ya da daha küçük gruplarla indirin.");
+      return;
+    }
+
+    let zipBlob;
+    try {
+      zipBlob = await buildZipBlob(entries);
+    } catch (_) {
+      setBatch(0, 1, "ZIP oluşturulamadı; bellek yetmemiş olabilir. Dosyaları tek tek indirin.");
+      return;
+    }
+    const zipUrl = URL.createObjectURL(zipBlob);
+    triggerDownload(zipUrl, "donusturulmus_gorseller.zip");
+    setTimeout(() => URL.revokeObjectURL(zipUrl), 10000);
+  });
+
+  clearAllBtn.addEventListener("click", () => {
+    for (const item of items) {
+      if (item.origUrl) URL.revokeObjectURL(item.origUrl);
+      if (item.outUrl) URL.revokeObjectURL(item.outUrl);
+    }
+    items = [];
+    setBatch(0, 1, "Hazır");
+    scheduleEstimate();
+    renderList();
+    updateStatsAndButtons();
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (previewModal.classList.contains("open")) closePreview();
+      else if (batchRunning) cancelBtn.click();
+      return;
+    }
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+    const target = { o: pickBtn, enter: convertAllBtn, s: downloadZipBtn }[e.key.toLowerCase()];
+    if (!target) return;
+    e.preventDefault();
+    if (!target.disabled) target.click();
+  });
+
+  let previewUrl = "";
+  let previewRun = 0;
+  let previewReturn = null;
+
+  async function openPreview(item) {
+    const run = ++previewRun;
+    previewReturn = item.id;
+    modalTitle.textContent = item.file.name;
+    origPreviewImg.src = item.origUrl;
+    origLabel.textContent = `Orijinal (${formatBytes(item.file.size)} • ${item.width}×${item.height})`;
+
+    if (item.status === "done" && item.outUrl) {
+      convPreviewImg.src = item.outUrl;
+      convLabel.textContent = `Dönüştürülmüş (${formatBytes(item.outBlob.size)} • ${item.outWidth}×${item.outHeight})`;
+    } else {
+      convPreviewImg.removeAttribute("src");
+      convLabel.textContent = "Önizleme hazırlanıyor...";
+    }
+    previewModal.classList.add("open");
+    closeModalBtn.focus();
+    if (item.status === "done") return;
+
+    try {
+      const { blob, width, height } = await encodeItem(item);
+      if (run !== previewRun) return;
+      previewUrl = URL.createObjectURL(blob);
+      convPreviewImg.src = previewUrl;
+      convLabel.textContent = `Bu ayarlarla (${formatBytes(blob.size)} • ${width}×${height})`;
+    } catch (err) {
+      if (run === previewRun) convLabel.textContent = err.message;
+    }
+  }
+
+  function closePreview() {
+    previewRun++;
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = "";
+    document.querySelector(`#${previewReturn} .file-actions .btn`)?.focus();
+    previewModal.classList.remove("open");
+    origPreviewImg.removeAttribute("src");
+    convPreviewImg.removeAttribute("src");
+  }
+
+  closeModalBtn.addEventListener("click", closePreview);
+  previewModal.addEventListener("click", (e) => {
+    if (e.target === previewModal) closePreview();
+  });
+
+  function renderList() {
+    fileList.replaceChildren(...items.map(buildCard));
+  }
+
+  function refreshCard(item) {
+    document.getElementById(item.id)?.replaceWith(buildCard(item));
+  }
+
+  function buildCard(item) {
+      const card = document.createElement("div");
+      card.className = "file-card";
+      card.id = item.id;
+
+      const thumb = document.createElement("div");
+      thumb.className = "thumb-box";
+      thumb.title = "Karşılaştırmalı önizleme için tıklayın";
+      if (item.width > 0) thumb.addEventListener("click", () => openPreview(item));
+      if (item.width > 0) {
+        const img = document.createElement("img");
+        img.src = item.outUrl || item.origUrl;
+        img.alt = item.file.name;
+        thumb.appendChild(img);
+      } else {
+        thumb.textContent = "⚠️";
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "file-meta";
+
+      const nameEl = document.createElement("div");
+      nameEl.className = "file-name";
+      nameEl.textContent = item.file.name;
+
+      const subEl = document.createElement("div");
+      subEl.className = "file-sub";
+
+      const statusPill = document.createElement("span");
+      if (item.status === "ready") {
+        statusPill.className = "status-pill st-ready";
+        statusPill.textContent = "Hazır";
+      } else if (item.status === "working") {
+        statusPill.className = "status-pill st-working";
+        statusPill.textContent = "Dönüştürülüyor...";
+      } else if (item.status === "done") {
+        statusPill.className = "status-pill st-done";
+        statusPill.textContent = `✓ ${item.outExt.toUpperCase()}`;
+      } else {
+        statusPill.className = "status-pill st-error";
+        statusPill.textContent = `✕ ${item.error || "Hata"}`;
+      }
+      subEl.appendChild(statusPill);
+
+      const sizeInfo = document.createElement("span");
+      sizeInfo.textContent = `${formatBytes(item.file.size)}${item.width ? ` (${item.width}×${item.height})` : ""}`;
+      subEl.appendChild(sizeInfo);
+
+      if (item.status === "done" && item.outBlob) {
+        const outInfo = document.createElement("span");
+        const diff = item.outBlob.size - item.file.size;
+        const pct = item.file.size > 0 ? Math.round((diff / item.file.size) * 100) : 0;
+        const sign = pct > 0 ? `+${pct}%` : `${pct}%`;
+        outInfo.innerHTML = `→ <strong>${formatBytes(item.outBlob.size)}</strong> (${item.outWidth}×${item.outHeight}) <span class="savings">[${sign}]</span>`;
+        subEl.appendChild(outInfo);
+      }
+
+      meta.appendChild(nameEl);
+      meta.appendChild(subEl);
+
+      const actions = document.createElement("div");
+      actions.className = "file-actions";
+
+      const runOneBtn = document.createElement("button");
+      runOneBtn.type = "button";
+      runOneBtn.className = "btn btn-sm";
+      runOneBtn.textContent = item.status === "done" ? "Tekrar Dönüştür" : "Dönüştür";
+      runOneBtn.disabled = item.status === "working" || !item.width;
+      runOneBtn.addEventListener("click", () => convertItem(item));
+
+      const cmpBtn = document.createElement("button");
+      cmpBtn.type = "button";
+      cmpBtn.className = "btn btn-sm";
+      cmpBtn.textContent = "Karşılaştır";
+      cmpBtn.disabled = !item.width;
+      cmpBtn.addEventListener("click", () => openPreview(item));
+      actions.appendChild(cmpBtn);
+
+      const dlBtn = document.createElement("button");
+      dlBtn.type = "button";
+      dlBtn.className = "btn btn-sm btn-success";
+      dlBtn.textContent = "İndir";
+      dlBtn.disabled = item.status !== "done" || !item.outUrl;
+      dlBtn.addEventListener("click", () => {
+        triggerDownload(item.outUrl, getOutputFilename(item));
+      });
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn btn-sm btn-danger";
+      delBtn.textContent = "Sil";
+      delBtn.disabled = item.status === "working";
+      delBtn.addEventListener("click", () => {
+        if (item.origUrl) URL.revokeObjectURL(item.origUrl);
+        if (item.outUrl) URL.revokeObjectURL(item.outUrl);
+        items = items.filter(x => x.id !== item.id);
+        scheduleEstimate();
+        card.remove();
+        updateStatsAndButtons();
+      });
+
+      actions.appendChild(runOneBtn);
+      actions.appendChild(dlBtn);
+      actions.appendChild(delBtn);
+
+      card.appendChild(thumb);
+      card.appendChild(meta);
+      card.appendChild(actions);
+      return card;
+  }
+})();
+</script>
+</body>
+</html>
