@@ -2,9 +2,9 @@
 
 Tarayıcıda görsel dönüştürme ve toplu çıktı hazırlama aracı.
 
-[![Browser tests](https://github.com/jeepo03/pixelforge/actions/workflows/tests.yml/badge.svg)](https://github.com/jeepo03/pixelforge/actions/workflows/tests.yml)
+[![Browser tests](https://github.com/alutn/pixelforge/actions/workflows/tests.yml/badge.svg)](https://github.com/alutn/pixelforge/actions/workflows/tests.yml)
 
-[Canlı demo](https://jeepo03.github.io/pixelforge/) · [Tanıtım videosu](./demo/tanitim.mp4) · [English](#english)
+[Canlı demo](https://alutn.github.io/pixelforge/) · [Tanıtım videosu](./demo/tanitim.mp4) · [English](#english)
 
 ![PixelForge arayüzü](./screenshots/preview.png)
 
